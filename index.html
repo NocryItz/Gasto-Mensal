@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle de Gastos Mensais</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans p-4 md:p-8">
+  <div class="max-w-4xl mx-auto space-y-6">
+    
+    <!-- Cabeçalho e Seletor de Mês -->
+    <header class="bg-white p-6 rounded-2xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">📅 Controle de Gastos no Mês</h1>
+        <p class="text-sm text-slate-500">Acompanhamento mensal de orçamento e despesas</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="month" id="filtroMes" onchange="renderizar()"
+          class="border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 focus:outline-none focus:border-indigo-500" />
+        <button onclick="exportarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 px-3 py-2.5 rounded-xl font-medium">
+          Exportar
+        </button>
+        <label class="text-xs bg-slate-200 hover:bg-slate-300 px-3 py-2.5 rounded-xl font-medium cursor-pointer">
+          Importar
+          <input type="file" id="importarArquivo" class="hidden" accept=".json" onchange="importarDados(event)" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Meta Mensal e Progresso -->
+    <section class="bg-white p-6 rounded-2xl shadow-sm space-y-3">
+      <div class="flex justify-between items-center">
+        <span class="text-sm font-semibold text-slate-700">Meta de Gastos do Mês</span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400">Limite (R$):</span>
+          <input type="number" id="metaMensal" placeholder="Ex: 4000" onchange="salvarMeta()"
+            class="w-28 border border-slate-300 rounded-lg px-2 py-1 text-sm text-right font-semibold focus:outline-none focus:border-indigo-500" />
+        </div>
+      </div>
+      <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+        <div id="barraProgresso" class="bg-emerald-500 h-3 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex justify-between text-xs text-slate-500">
+        <span id="percentualMeta">0% utilizado</span>
+        <span id="saldoRestante">Defina uma meta acima</span>
+      </div>
+    </section>
+
+    <!-- Resumo Financeiro do Mês -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl shadow-sm">
+        <span class="text-xs font-semibold uppercase text-slate-400">Total Gasto no Mês</span>
+        <p id="totalGeral" class="text-2xl font-bold text-slate-900 mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm">
+        <span class="text-xs font-semibold uppercase text-blue-500">Pago por Pessoa 1</span>
+        <p id="totalP1" class="text-2xl font-bold text-blue-600 mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl shadow-sm">
+        <span class="text-xs font-semibold uppercase text-emerald-500">Pago por Pessoa 2</span>
+        <p id="totalP2" class="text-2xl font-bold text-emerald-600 mt-1">R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- Acerto de Contas -->
+    <section class="bg-indigo-600 text-white p-4 rounded-2xl shadow-sm text-center">
+      <p id="acertoTexto" class="text-base font-semibold">Tudo quitado neste mês! 🎉</p>
+    </section>
+
+    <!-- Formulário de Novo Gasto -->
+    <form id="formGasto" class="bg-white p-6 rounded-2xl shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3">
+      <input type="text" id="descricao" placeholder="Descrição (Ex: Supermercado)" required
+        class="border border-slate-300 rounded-xl px-3 py-2 text-sm md:col-span-2 focus:outline-none focus:border-indigo-500" />
+      
+      <select id="categoria" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+        <option value="🏠 Moradia">🏠 Moradia</option>
+        <option value="🛒 Mercado">🛒 Mercado</option>
+        <option value="🍽️ Alimentação">🍽️ Alimentação</option>
+        <option value="🚗 Transporte">🚗 Transporte</option>
+        <option value="💡 Contas Fixas">💡 Contas Fixas</option>
+        <option value="🎉 Lazer">🎉 Lazer</option>
+        <option value="📦 Outros">📦 Outros</option>
+      </select>
+
+      <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" min="0.01" required
+        class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+      
+      <input type="date" id="dataGasto" required
+        class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500" />
+
+      <select id="pagador" class="border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+        <option value="P1">Wheverson</option>
+        <option value="P2">Rafaela</option>
+      </select>
+
+      <button type="submit" class="md:col-span-6 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition">
+        + Registrar Gasto
+      </button>
+    </form>
+
+    <!-- Resumo por Categoria + Lista de Lançamentos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Totais por Categoria -->
+      <section class="bg-white p-6 rounded-2xl shadow-sm h-fit">
+        <h2 class="font-bold text-slate-800 mb-4">Gastos por Categoria</h2>
+        <ul id="listaCategorias" class="space-y-3 text-sm"></ul>
+      </section>
+
+      <!-- Lista Detalhada -->
+      <section class="bg-white p-6 rounded-2xl shadow-sm md:col-span-2">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-slate-800">Lançamentos do Mês</h2>
+          <button onclick="limparMes()" class="text-xs text-red-500 hover:underline">Limpar este mês</button>
+        </div>
+        <ul id="listaGastos" class="divide-y divide-slate-100 text-sm"></ul>
+      </section>
+    </div>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
